@@ -1,0 +1,203 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { CheckCircle2, Users, Clock, Zap } from "lucide-react";
+
+const steps = [
+  {
+    number: "I",
+    title: "Consultation",
+    description: "We understand your organization's unique travel needs, budget constraints, and operational requirements.",
+    icon: Users,
+    highlights: ["Assess needs", "Set budget", "Define scope"]
+  },
+  {
+    number: "II",
+    title: "Coordination",
+    description: "We design customized service plans tailored to your needs, integrating all travel and accommodation services.",
+    icon: Zap,
+    highlights: ["Design plan", "Select partners", "Configure systems"]
+  },
+  {
+    number: "III",
+    title: "Execution & Support",
+    description: "We manage every operational detail before, during, and after travel with continuous support.",
+    icon: CheckCircle2,
+    highlights: ["Execute bookings", "Monitor travel", "Support 24/7"]
+  },
+];
+
+export function HowItWorksSection() {
+  const [activeStep, setActiveStep] = useState(0);
+  const [isVisible, setIsVisible] = useState(false);
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setIsVisible(true);
+      },
+      { threshold: 0.1 }
+    );
+
+    if (sectionRef.current) observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setActiveStep((prev) => (prev + 1) % steps.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <section
+      id="how-it-works"
+      ref={sectionRef}
+      className="relative py-24 lg:py-32 bg-foreground text-background overflow-hidden"
+    >
+      {/* Diagonal lines pattern */}
+      <div className="absolute inset-0 opacity-[0.03] pointer-events-none">
+        <div className="absolute inset-0" style={{
+          backgroundImage: `repeating-linear-gradient(
+            -45deg,
+            transparent,
+            transparent 40px,
+            currentColor 40px,
+            currentColor 41px
+          )`
+        }} />
+      </div>
+
+      <div className="relative z-10 max-w-[1400px] mx-auto px-6 lg:px-12">
+        {/* Header */}
+        <div className="mb-16 lg:mb-24">
+          <span className="inline-flex items-center gap-3 text-sm font-mono text-background/50 mb-6">
+            <span className="w-8 h-px bg-background/30" />
+            How SABAT Works
+          </span>
+          <h2
+            className={`text-4xl lg:text-6xl font-display tracking-tight transition-all duration-700 ${
+              isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
+            }`}
+          >
+            Four-step partnership.
+            <br />
+            <span className="text-background/50">Tailored solutions.</span>
+          </h2>
+        </div>
+
+        {/* Main content */}
+        <div className="grid lg:grid-cols-2 gap-16 lg:gap-24">
+          {/* Steps */}
+          <div className="space-y-0">
+            {steps.map((step, index) => (
+              <button
+                key={step.number}
+                type="button"
+                onClick={() => setActiveStep(index)}
+                className={`w-full text-left py-8 border-b border-background/10 transition-all duration-500 group ${
+                  activeStep === index ? "opacity-100" : "opacity-40 hover:opacity-70"
+                }`}
+              >
+                <div className="flex items-start gap-6">
+                  <span className="font-display text-3xl text-background/30">{step.number}</span>
+                  <div className="flex-1">
+                    <h3 className="text-2xl lg:text-3xl font-display mb-3 group-hover:translate-x-2 transition-transform duration-300">
+                      {step.title}
+                    </h3>
+                    <p className="text-background/60 leading-relaxed">
+                      {step.description}
+                    </p>
+                    
+                    {/* Progress indicator */}
+                    {activeStep === index && (
+                      <div className="mt-4 h-px bg-background/20 overflow-hidden">
+                        <div 
+                          className="h-full bg-background w-0"
+                          style={{
+                            animation: 'progress 5s linear forwards'
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          {/* Visual step display */}
+          <div className="lg:sticky lg:top-32 self-start">
+            <div className="space-y-6">
+              {steps.map((step, index) => {
+                const Icon = step.icon;
+                const isActive = activeStep === index;
+                
+                return (
+                  <div
+                    key={step.number}
+                    className={`p-8 border transition-all duration-500 ${
+                      isActive
+                        ? "border-background/30 bg-background/5"
+                        : "border-background/10 bg-transparent"
+                    }`}
+                  >
+                    <div className="flex items-start gap-4 mb-4">
+                      <div className={`p-3 rounded-lg transition-colors duration-500 ${
+                        isActive ? "bg-background/20" : "bg-background/10"
+                      }`}>
+                        <Icon className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <div className="text-sm font-mono text-background/40 mb-1">Step {step.number}</div>
+                        <h3 className="text-lg font-display">{step.title}</h3>
+                      </div>
+                    </div>
+
+                    {isActive && (
+                      <div className="space-y-3 mt-6 pt-6 border-t border-background/10">
+                        <div className="text-sm text-background/60 leading-relaxed mb-4">
+                          {step.description}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {step.highlights.map((highlight, i) => (
+                            <div
+                              key={i}
+                              className="text-xs px-3 py-1 rounded-full bg-background/10 text-background/80"
+                            >
+                              {highlight}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Timeline connector */}
+            <div className="mt-8 p-6 border border-background/10 bg-background/5 text-center">
+              <Clock className="w-8 h-8 mx-auto mb-3 opacity-50" />
+              <p className="text-sm text-background/60">
+                Typical implementation: 2-4 weeks
+              </p>
+              <p className="text-xs text-background/40 mt-2">
+                Ongoing support included
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <style jsx>{`
+        @keyframes progress {
+          from { width: 0%; }
+          to { width: 100%; }
+        }
+      `}</style>
+    </section>
+  );
+}
